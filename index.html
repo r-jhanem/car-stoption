@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>نظام الموقف</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0a;
+  --card:#111111;
+  --border:#2a2a2a;
+  --input:#1a1a1a;
+  --green:#16a34a;
+  --green-light:#22c55e;
+  --text:#f0f0f0;
+  --muted:#888;
+  --radius:14px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* PAGE ROUTER */
+#page-form{display:block;}
+#page-detail{display:none;}
+
+/* ── FORM PAGE ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.2rem;
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:10;
+}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--text);}
+.topbar-back{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;}
+
+.form-wrap{padding:1.2rem;max-width:500px;margin:0 auto;}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1rem;
+  margin-bottom:1rem;
+}
+
+.input-field{
+  width:100%;
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 16px;
+  font-family:'Tajawal',sans-serif;
+  font-size:1rem;
+  color:var(--text);
+  outline:none;
+  transition:border-color 0.2s;
+  direction:rtl;
+  margin-bottom:0.75rem;
+}
+.input-field:last-child{margin-bottom:0;}
+.input-field:focus{border-color:var(--green-light);}
+.input-field::placeholder{color:var(--muted);}
+
+/* phone row */
+.phone-row{display:flex;gap:0.6rem;margin-bottom:0.75rem;}
+.phone-code{
+  display:flex;align-items:center;gap:6px;
+  background:var(--input);border:1px solid var(--border);
+  border-radius:10px;padding:0 14px;
+  font-size:0.95rem;color:var(--text);white-space:nowrap;
+  flex-shrink:0;
+}
+.phone-code img{width:22px;height:16px;border-radius:2px;}
+.phone-input{flex:1;margin-bottom:0;}
+
+/* radio */
+.radio-row{display:flex;gap:1rem;margin-bottom:0.75rem;align-items:center;}
+.radio-label{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  font-size:0.95rem;color:var(--text);
+}
+.radio-label input[type=radio]{display:none;}
+.radio-circle{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color 0.2s;flex-shrink:0;
+}
+.radio-label input:checked ~ .radio-circle{border-color:var(--green-light);}
+.radio-label input:checked ~ .radio-circle::after{
+  content:'';width:10px;height:10px;border-radius:50%;background:var(--green-light);display:block;
+}
+
+/* plate row */
+.plate-row{display:flex;gap:0.6rem;margin-bottom:0.75rem;}
+.plate-row .input-field{flex:1;margin-bottom:0;}
+
+/* service select */
+.select-field{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 14px center;
+  padding-left:40px;
+}
+
+/* grid row */
+.grid-row{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.75rem;}
+.grid-row .input-field{margin-bottom:0;}
+
+/* photo btn */
+.photo-area{
+  display:flex;gap:0.6rem;margin-bottom:0.2rem;
+  align-items:flex-start;
+}
+.photo-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;
+  background:var(--input);border:1px dashed var(--border);
+  border-radius:10px;padding:1rem;cursor:pointer;
+  color:var(--muted);font-size:0.82rem;transition:border-color 0.2s;
+  width:100px;height:90px;flex-shrink:0;
+  font-family:'Tajawal',sans-serif;
+}
+.photo-btn:hover{border-color:var(--green-light);}
+.photo-btn svg{width:28px;height:28px;stroke:var(--muted);}
+#photo-preview{
+  flex:1;display:flex;flex-wrap:wrap;gap:6px;
+  min-height:90px;align-items:flex-start;
+}
+#photo-preview img{
+  width:80px;height:80px;object-fit:cover;
+  border-radius:8px;border:1px solid var(--border);
+}
+.img-wrap{position:relative;display:inline-block;}
+.img-del{
+  position:absolute;top:-6px;right:-6px;
+  width:18px;height:18px;border-radius:50%;
+  background:#ef4444;border:none;color:#fff;
+  font-size:11px;cursor:pointer;line-height:18px;text-align:center;
+}
+
+/* submit */
+.submit-btn{
+  width:100%;padding:16px;
+  background:var(--text);color:#000;
+  border:none;border-radius:12px;
+  font-family:'Tajawal',sans-serif;font-size:1.1rem;font-weight:700;
+  cursor:pointer;transition:opacity 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:2rem;
+}
+.submit-btn:hover{opacity:0.88;}
+.submit-btn svg{width:22px;height:22px;}
+
+/* toast */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:30px;
+  font-size:0.9rem;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;
+  border:1px solid var(--border);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── DETAIL PAGE ── */
+#page-detail{
+  min-height:100vh;
+  background:linear-gradient(160deg,#0a0a0a 0%,#0f1a10 50%,#0a0a0a 100%);
+}
+
+.detail-hero{
+  background:linear-gradient(135deg,#0d1f10,#162b18);
+  padding:2rem 1.2rem 3rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  border-bottom:1px solid #1e3a20;
+}
+.detail-hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 60% at 50% 100%,rgba(34,197,94,0.08),transparent);
+}
+.detail-hero-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(34,197,94,0.12);
+  border:2px solid rgba(34,197,94,0.3);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1rem;font-size:2.2rem;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.3);}50%{box-shadow:0 0 0 12px rgba(34,197,94,0);}}
+
+.detail-name{font-size:1.5rem;font-weight:800;color:#f0f0f0;margin-bottom:4px;position:relative;}
+.detail-badge{
+  display:inline-block;
+  background:rgba(34,197,94,0.15);
+  border:1px solid rgba(34,197,94,0.3);
+  color:#4ade80;font-size:0.8rem;font-weight:600;
+  padding:3px 14px;border-radius:30px;margin-bottom:0.5rem;position:relative;
+}
+
+.detail-body{padding:1.2rem;max-width:500px;margin:0 auto;}
+
+.detail-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px;padding:1.2rem;margin-bottom:1rem;
+  backdrop-filter:blur(10px);
+}
+.detail-card-title{
+  font-size:0.78rem;font-weight:700;color:#4ade80;
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:1rem;display:flex;align-items:center;gap:6px;
+}
+.detail-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.detail-row:last-child{border-bottom:none;padding-bottom:0;}
+.detail-key{font-size:0.88rem;color:#888;}
+.detail-val{font-size:0.95rem;font-weight:600;color:#f0f0f0;text-align:left;}
+
+.plate-display{
+  background:linear-gradient(135deg,#1a2e1c,#0f1f11);
+  border:2px solid rgba(34,197,94,0.25);
+  border-radius:12px;padding:1rem 1.4rem;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem;
+}
+.plate-text{
+  font-size:1.5rem;font-weight:800;
+  color:#4ade80;letter-spacing:2px;
+  font-family:'Fira Code','Courier New',monospace;
+}
+.plate-flag{font-size:1.8rem;}
+
+.photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:0.8rem;}
+.photos-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.08);}
+
+.wa-send-btn{
+  width:100%;padding:15px;
+  background:#25d366;color:#fff;
+  border:none;border-radius:12px;
+  font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:0.75rem;transition:background 0.2s;
+}
+.wa-send-btn:hover{background:#128c7e;}
+.wa-send-btn svg{width:20px;height:20px;fill:#fff;}
+
+.copy-btn{
+  width:100%;padding:12px;
+  background:rgba(255,255,255,0.06);color:#ccc;
+  border:1px solid rgba(255,255,255,0.1);border-radius:12px;
+  font-family:'Tajawal',sans-serif;font-size:0.95rem;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:0.75rem;transition:background 0.2s;
+}
+.copy-btn:hover{background:rgba(255,255,255,0.1);}
+
+.back-btn{
+  width:100%;padding:12px;
+  background:transparent;color:#666;
+  border:1px solid #222;border-radius:12px;
+  font-family:'Tajawal',sans-serif;font-size:0.95rem;
+  cursor:pointer;transition:color 0.2s;margin-bottom:2rem;
+}
+.back-btn:hover{color:#aaa;}
+
+.timestamp{text-align:center;font-size:0.78rem;color:#555;margin-top:-0.5rem;margin-bottom:1rem;}
+
+@media(max-width:400px){
+  .plate-text{font-size:1.2rem;}
+  .detail-name{font-size:1.3rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ FORM PAGE ══ -->
+<div id="page-form">
+  <div class="topbar">
+    <button class="topbar-back" onclick="history.back()">›</button>
+    <div class="topbar-title">موقف جديد</div>
+    <div style="width:24px"></div>
+  </div>
+
+  <div class="form-wrap">
+    <div class="card">
+      <!-- Name -->
+      <input class="input-field" id="f-name" type="text" placeholder="الاسم و اللقب"/>
+
+      <!-- Phone -->
+      <div class="phone-row">
+        <div class="phone-code">
+          <img src="https://flagcdn.com/w40/sa.png" alt="SA"/>
+          966
+        </div>
+        <input class="input-field phone-input" id="f-phone" type="tel" placeholder="رقم الجوال"/>
+      </div>
+
+      <!-- Plate type -->
+      <div class="radio-row">
+        <label class="radio-label">
+          <input type="radio" name="plate-type" value="سعودية" checked id="pt-sa"/>
+          <div class="radio-circle"></div>
+          لوحة سعودية
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="plate-type" value="غير سعودية" id="pt-other"/>
+          <div class="radio-circle"></div>
+          لوحة غير سعودية
+        </label>
+      </div>
+
+      <!-- Plate -->
+      <div class="plate-row">
+        <input class="input-field" id="f-plate-letters" type="text" placeholder="حروف اللوحة" maxlength="4"/>
+        <input class="input-field" id="f-plate-num" type="text" placeholder="رقم اللوحة" maxlength="6"/>
+      </div>
+
+      <!-- Car desc -->
+      <input class="input-field" id="f-car" type="text" placeholder="وصف السيارة (الموديل، اللون)"/>
+
+      <!-- Room + Service -->
+      <div class="grid-row">
+        <input class="input-field" id="f-room" type="text" placeholder="رقم الغرفة"/>
+        <select class="input-field select-field" id="f-service">
+          <option value="" disabled selected>نوع الخدمة</option>
+          <option>صيانة</option>
+          <option>غسيل</option>
+          <option>فحص</option>
+          <option>توصيل</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+
+      <!-- Photos -->
+      <div class="photo-area">
+        <label class="photo-btn" for="f-photos">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          إضافة صورة
+        </label>
+        <input type="file" id="f-photos" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)"/>
+        <div id="photo-preview"></div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="generateLink()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8l5 3-5 3V8z"/>
+      </svg>
+      موقف جديد
+    </button>
+  </div>
+</div>
+
+<!-- ══ DETAIL PAGE ══ -->
+<div id="page-detail">
+  <div class="detail-hero">
+    <div class="detail-hero-icon">🚗</div>
+    <div class="detail-name" id="d-name">—</div>
+    <div class="detail-badge" id="d-service">—</div>
+  </div>
+
+  <div class="detail-body">
+    <div class="timestamp" id="d-time"></div>
+
+    <!-- Plate -->
+    <div class="plate-display">
+      <div class="plate-text" id="d-plate">— ——</div>
+      <div class="plate-flag">🇸🇦</div>
+    </div>
+
+    <!-- Info card -->
+    <div class="detail-card">
+      <div class="detail-card-title">📋 تفاصيل الموقف</div>
+      <div class="detail-row"><span class="detail-key">رقم الجوال</span><span class="detail-val" id="d-phone">—</span></div>
+      <div class="detail-row"><span class="detail-key">وصف السيارة</span><span class="detail-val" id="d-car">—</span></div>
+      <div class="detail-row"><span class="detail-key">رقم الغرفة</span><span class="detail-val" id="d-room">—</span></div>
+      <div class="detail-row"><span class="detail-key">نوع اللوحة</span><span class="detail-val" id="d-platetype">—</span></div>
+    </div>
+
+    <!-- Photos card -->
+    <div class="detail-card" id="photos-card" style="display:none">
+      <div class="detail-card-title">📸 صور السيارة</div>
+      <div class="photos-grid" id="d-photos"></div>
+    </div>
+
+    <!-- Actions -->
+    <button class="wa-send-btn" id="wa-btn" onclick="sendWhatsapp()">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.99 2C6.476 2 2.01 6.466 2.01 11.98c0 1.75.457 3.39 1.256 4.82L2 22l5.352-1.404A9.933 9.933 0 0011.99 22C17.504 22 22 17.534 22 12.02 22 6.506 17.504 2 11.99 2zm0 18.15a8.19 8.19 0 01-4.178-1.145l-.3-.178-3.172.832.847-3.092-.196-.317A8.149 8.149 0 013.84 12.02c0-4.497 3.658-8.155 8.15-8.155 4.492 0 8.15 3.658 8.15 8.155 0 4.497-3.658 8.13-8.15 8.13z"/></svg>
+      إرسال على واتساب
+    </button>
+    <button class="copy-btn" onclick="copyLink()">🔗 نسخ رابط التفاصيل</button>
+    <button class="back-btn" onclick="goBack()">← إضافة موقف جديد</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let photosBase64 = [];
+
+/* ── PHOTOS ── */
+function handlePhotos(input){
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      photosBase64.push(e.target.result);
+      renderPhotoPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+
+function renderPhotoPreview(){
+  const el = document.getElementById('photo-preview');
+  el.innerHTML = photosBase64.map((src,i)=>`
+    <div class="img-wrap">
+      <img src="${src}"/>
+      <button class="img-del" onclick="removePhoto(${i})">×</button>
+    </div>`).join('');
+}
+
+function removePhoto(i){ photosBase64.splice(i,1); renderPhotoPreview(); }
+
+/* ── GENERATE LINK ── */
+function generateLink(){
+  const name   = document.getElementById('f-name').value.trim();
+  const phone  = document.getElementById('f-phone').value.trim();
+  const ptType = document.querySelector('input[name="plate-type"]:checked').value;
+  const letters= document.getElementById('f-plate-letters').value.trim();
+  const num    = document.getElementById('f-plate-num').value.trim();
+  const car    = document.getElementById('f-car').value.trim();
+  const room   = document.getElementById('f-room').value.trim();
+  const service= document.getElementById('f-service').value;
+
+  if(!name){ showToast('⚠️ أدخل الاسم'); return; }
+  if(!phone){ showToast('⚠️ أدخل رقم الجوال'); return; }
+  if(!car){ showToast('⚠️ أدخل وصف السيارة'); return; }
+
+  const data = {
+    n: name, p: phone, pt: ptType,
+    pl: letters+' '+num, c: car,
+    r: room, s: service,
+    t: new Date().toLocaleString('ar-SA'),
+    imgs: photosBase64
+  };
+
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const detailURL = window.location.href.split('?')[0] + '?v=' + encoded;
+
+  window.history.pushState({}, '', detailURL);
+  showDetail(data, detailURL);
+}
+
+/* ── SHOW DETAIL ── */
+function showDetail(data, url){
+  document.getElementById('d-name').textContent    = data.n || '—';
+  document.getElementById('d-service').textContent = data.s || 'موقف';
+  document.getElementById('d-phone').textContent   = '+966 ' + (data.p||'—');
+  document.getElementById('d-car').textContent     = data.c || '—';
+  document.getElementById('d-room').textContent    = data.r || '—';
+  document.getElementById('d-platetype').textContent = data.pt || '—';
+  document.getElementById('d-plate').textContent   = data.pl || '—';
+  document.getElementById('d-time').textContent    = '🕐 ' + (data.t||'');
+
+  const photosEl = document.getElementById('d-photos');
+  const photosCard = document.getElementById('photos-card');
+  if(data.imgs && data.imgs.length > 0){
+    photosEl.innerHTML = data.imgs.map(src=>`<img src="${src}"/>`).join('');
+    photosCard.style.display='block';
+  } else {
+    photosCard.style.display='none';
+  }
+
+  document.getElementById('wa-btn').dataset.url = url;
+  document.getElementById('wa-btn').dataset.phone = '966' + (data.p||'');
+
+  document.getElementById('page-form').style.display='none';
+  document.getElementById('page-detail').style.display='block';
+  window.scrollTo(0,0);
+}
+
+/* ── WHATSAPP ── */
+function sendWhatsapp(){
+  const btn   = document.getElementById('wa-btn');
+  const phone = btn.dataset.phone;
+  const url   = btn.dataset.url;
+  const name  = document.getElementById('d-name').textContent;
+  const car   = document.getElementById('d-car').textContent;
+  const plate = document.getElementById('d-plate').textContent;
+  const room  = document.getElementById('d-room').textContent;
+  const service = document.getElementById('d-service').textContent;
+
+  const msg =
+`🚗 *تفاصيل موقف سيارتك*
+
+👤 الاسم: ${name}
+🚘 السيارة: ${car}
+🔖 اللوحة: ${plate}
+🏠 الغرفة: ${room}
+🔧 الخدمة: ${service}
+
+📋 لعرض التفاصيل الكاملة:
+${url}`;
+
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+/* ── COPY LINK ── */
+function copyLink(){
+  const url = document.getElementById('wa-btn').dataset.url;
+  navigator.clipboard.writeText(url).then(()=>showToast('✅ تم نسخ الرابط!'));
+}
+
+/* ── BACK ── */
+function goBack(){
+  document.getElementById('page-form').style.display='block';
+  document.getElementById('page-detail').style.display='none';
+  window.history.pushState({}, '', window.location.pathname);
+  window.scrollTo(0,0);
+}
+
+/* ── TOAST ── */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ── LOAD FROM URL on open ── */
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const v = params.get('v');
+  if(v){
+    try{
+      const data = JSON.parse(decodeURIComponent(escape(atob(v))));
+      showDetail(data, window.location.href);
+    }catch(e){ console.error('Invalid data'); }
+  }
+})();
+</script>
+</body>
+</html>
